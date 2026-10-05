@@ -48,22 +48,32 @@ export default function ClientsSection({ heading, clients }: { heading: string; 
         >
           {track.map((item, i) => {
             const hasLogo = 'logo' in item && !!item.logo;
+            const websiteUrl = 'websiteUrl' in item ? item.websiteUrl : undefined;
+            
+            const content = hasLogo ? (
+              <div className="relative h-[80px] md:h-[120px] w-auto flex items-center justify-center hover:scale-105 transition-all duration-300">
+                <Image 
+                  src={urlFor((item as ClientLogo).logo).url()} 
+                  alt={item.company} 
+                  width={400}
+                  height={200}
+                  className="object-contain w-auto h-full"
+                />
+              </div>
+            ) : (
+              <span className="text-[24px] font-bold text-dark/40 hover:text-dark transition-colors duration-300 tracking-wider">
+                {item.company}
+              </span>
+            );
+
             return (
               <div key={i} className="flex items-center justify-center shrink-0">
-                {hasLogo ? (
-                  <div className="relative h-[80px] md:h-[120px] w-auto flex items-center justify-center hover:scale-105 transition-all duration-300">
-                    <Image 
-                      src={urlFor((item as ClientLogo).logo).url()} 
-                      alt={item.company} 
-                      width={400}
-                      height={200}
-                      className="object-contain w-auto h-full"
-                    />
-                  </div>
+                {websiteUrl ? (
+                  <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="block cursor-pointer">
+                    {content}
+                  </a>
                 ) : (
-                  <span className="text-[24px] font-bold text-dark/40 hover:text-dark transition-colors duration-300 tracking-wider">
-                    {item.company}
-                  </span>
+                  content
                 )}
               </div>
             )
