@@ -8,7 +8,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 export default function EnrollmentButtonModal({ courseTitle }: { courseTitle: string }) {
   const [isOpen, setIsOpen] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [form, setForm] = useState({ name: '', email: '', phone: '' })
+  const [errorMsg, setErrorMsg] = useState('')
+  const [form, setForm] = useState({ name: '', email: '', phone: '', website: '' })
   const [mounted, setMounted] = useState(false)
 
   // Ensure portal only runs on the client
@@ -31,6 +32,7 @@ export default function EnrollmentButtonModal({ courseTitle }: { courseTitle: st
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('loading')
+    setErrorMsg('')
     try {
       const r = await fetch('/api/quote', { 
         method: 'POST', 
@@ -42,8 +44,15 @@ export default function EnrollmentButtonModal({ courseTitle }: { courseTitle: st
           description: `Enrollment Request for course: ${courseTitle}` 
         }) 
       })
-      setStatus(r.ok ? 'success' : 'error')
+      if (r.ok) {
+        setStatus('success')
+      } else {
+        const data = await r.json().catch(() => null)
+        setErrorMsg(data?.error || 'Something went wrong. Please try again.')
+        setStatus('error')
+      }
     } catch { 
+      setErrorMsg('Something went wrong. Please try again.')
       setStatus('error') 
     }
   }
@@ -84,6 +93,16 @@ export default function EnrollmentButtonModal({ courseTitle }: { courseTitle: st
                 <p className="text-white/50 text-[14px] mb-8">Enter your details to enroll in <strong className="text-white">{courseTitle}</strong></p>
 
                 <form onSubmit={submit} className="space-y-5">
+                  <input
+                    type="text"
+                    name="website"
+                    value={form.website}
+                    onChange={e => setForm({ ...form, website: e.target.value })}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
                   <div>
                     <label className="block text-[11px] uppercase tracking-[0.15em] text-white/30 mb-2">Full Name</label>
                     <input 
@@ -123,7 +142,7 @@ export default function EnrollmentButtonModal({ courseTitle }: { courseTitle: st
                   >
                     {status === 'loading' ? 'Submitting...' : 'Submit Request'}
                   </button>
-                  {status === 'error' && <p className="text-red-400 text-[13px] text-center mt-2">Something went wrong. Please try again.</p>}
+                  {status === 'error' && <p className="text-red-400 text-[13px] text-center mt-2">{errorMsg || 'Something went wrong. Please try again.'}</p>}
                 </form>
               </>
             )}

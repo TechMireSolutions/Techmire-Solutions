@@ -1,6 +1,5 @@
 import { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { academyCoursesQuery, academyPageQuery } from '@/sanity/lib/queries'
 import { urlFor } from '@/sanity/lib/image'

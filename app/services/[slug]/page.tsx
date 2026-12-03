@@ -2,14 +2,86 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { PortableText } from '@portabletext/react'
-import * as LucideIcons from 'lucide-react'
+import {
+  Award,
+  BarChart3,
+  CheckCircle,
+  CheckCircle2,
+  Clock,
+  Code,
+  Code2,
+  Compass,
+  Cpu,
+  Database,
+  FileSearch,
+  Globe,
+  Handshake,
+  Layers,
+  Layout,
+  Lightbulb,
+  Megaphone,
+  Palette,
+  PenTool,
+  Rocket,
+  Search,
+  Settings,
+  Shield,
+  Smartphone,
+  Sparkles,
+  Target,
+  Terminal,
+  TrendingUp,
+  Users,
+  Workflow,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import { client } from '@/sanity/lib/client'
 import { serviceBySlugQuery, servicesQuery } from '@/sanity/lib/queries'
 import FadeUp from '@/components/ui/FadeUp'
-import AnimatedText from '@/components/ui/AnimatedText'
 import ServiceParallaxHero from '@/components/ui/ServiceParallaxHero'
 import ServiceZigZagGallery from '@/components/ui/ServiceZigZagGallery'
 import type { Service } from '@/sanity/lib/types'
+
+const PROCESS_ICON_MAP: Record<string, LucideIcon> = {
+  award: Award,
+  barchart3: BarChart3,
+  checkcircle: CheckCircle,
+  checkcircle2: CheckCircle2,
+  clock: Clock,
+  code: Code,
+  code2: Code2,
+  compass: Compass,
+  cpu: Cpu,
+  database: Database,
+  filesearch: FileSearch,
+  globe: Globe,
+  handshake: Handshake,
+  layers: Layers,
+  layout: Layout,
+  lightbulb: Lightbulb,
+  megaphone: Megaphone,
+  palette: Palette,
+  pentool: PenTool,
+  rocket: Rocket,
+  search: Search,
+  settings: Settings,
+  shield: Shield,
+  smartphone: Smartphone,
+  sparkles: Sparkles,
+  target: Target,
+  terminal: Terminal,
+  trendingup: TrendingUp,
+  users: Users,
+  workflow: Workflow,
+  zap: Zap,
+}
+
+function getProcessIcon(name?: string): LucideIcon {
+  if (!name) return CheckCircle
+  const normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '')
+  return PROCESS_ICON_MAP[normalized] || CheckCircle
+}
 
 export const revalidate = 60
 
@@ -82,9 +154,7 @@ export default async function ServiceDetailPage({ params }: { params: { slug: st
               </span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-16 gap-x-16 lg:gap-x-32">
                 {service.processSteps.map((step, i) => {
-                  const IconName = step.icon || 'CheckCircle'
-                  // @ts-ignore - Dynamic icon loading
-                  const IconComponent = LucideIcons[IconName] || LucideIcons.CheckCircle
+                  const IconComponent = getProcessIcon(step.icon)
                   
                   return (
                     <div key={step._key || i} className="flex items-start gap-6 group">

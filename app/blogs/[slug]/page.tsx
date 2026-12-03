@@ -8,7 +8,7 @@ import { client } from '@/sanity/lib/client'
 import { blogPostBySlugQuery, blogPostsQuery } from '@/sanity/lib/queries'
 import { urlFor } from '@/sanity/lib/image'
 import FadeUp from '@/components/ui/FadeUp'
-import type { BlogPost } from '@/sanity/lib/types'
+import type { BlogPost, SanityImage } from '@/sanity/lib/types'
 import { ArrowLeft, Calendar, User, Tag, Share2 } from 'lucide-react'
 
 export const revalidate = 60
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 // Custom serializers for PortableText to style rich text with Tailwind
 const portableTextComponents = {
   types: {
-    image: ({ value }: { value: any }) => {
+    image: ({ value }: { value: SanityImage & { alt?: string } }) => {
       if (!value?.asset?._ref) return null
       return (
         <div className="relative w-full aspect-[16/9] rounded-[24px] overflow-hidden my-12 border border-white/[0.05] shadow-2xl group">
@@ -71,7 +71,7 @@ const portableTextComponents = {
   marks: {
     strong: ({ children }: { children?: React.ReactNode }) => <strong className="font-semibold text-white tracking-wide">{children}</strong>,
     em: ({ children }: { children?: React.ReactNode }) => <em className="italic text-white/80">{children}</em>,
-    link: ({ children, value }: { children?: React.ReactNode; value?: any }) => {
+    link: ({ children, value }: { children?: React.ReactNode; value?: { href?: string } }) => {
       const target = (value?.href || '').startsWith('http') ? '_blank' : undefined
       return (
         <a href={value?.href} target={target} rel={target === '_blank' ? 'noindex nofollow' : ''} className="text-orange hover:text-orange/80 underline underline-offset-[6px] decoration-orange/30 hover:decoration-orange transition-all duration-300">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useEffect } from 'react'
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
 import FadeUp from '@/components/ui/FadeUp'
 import AnimatedText from '@/components/ui/AnimatedText'

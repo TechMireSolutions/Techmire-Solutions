@@ -1,16 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { client } from '@/sanity/lib/client'
 import { siteSettingsQuery } from '@/sanity/lib/queries'
+import {
+  checkRateLimit,
+  createSmtpTransporter,
+  escapeHtml,
+  getClientIp,
+  isSmtpConfigured,
+  isValidEmail,
+  normalizeField,
+  sanitizeHeaderValue,
+} from '@/lib/form-security'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    const rate = checkRateLimit(`quote:${ip}`, 5, 60_000)
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again in a minute.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+      )
+    }
+
     const body = await req.json()
-    const { name, email, phone, service, budget, description } = body
+
+    // Honeypot field check: silently accept if filled by automated bots
+    if (typeof body?.website === 'string' && body.website.trim().length > 0) {
+      return NextResponse.json({ success: true })
+    }
+
+    const name = normalizeField(body?.name, 120)
+    const email = normalizeField(body?.email, 254)
+    const phone = normalizeField(body?.phone, 40)
+    const service = normalizeField(body?.service, 120)
+    const budget = normalizeField(body?.budget, 80)
+    const description = normalizeField(body?.description, 5000)
 
     if (!name || !email || !description) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
+
+    if (!isValidEmail(email)) {
+      return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
     }
 
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
@@ -28,7 +62,12 @@ export async function POST(req: NextRequest) {
       })
       await sanityClient.create({
         _type: 'quoteRequest',
-        name, email, phone, service, budget, description,
+        name,
+        email,
+        phone,
+        service,
+        budget,
+        description,
         submittedAt: new Date().toISOString(),
       })
     }
@@ -37,50 +76,47 @@ export async function POST(req: NextRequest) {
     const receiverEmail = settings?.receiverEmail || settings?.email || 'connect@techmiresolutions.com'
 
     // Send email via SMTP
-    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-      const nodemailer = await import('nodemailer')
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT) || 587,
-        secure: Number(process.env.SMTP_PORT) === 465,
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-        tls: {
-          rejectUnauthorized: false
-        }
-      })
-      
-      const emailSubject = service === 'Academy Enrollment' 
-        ? `Academy Enrollment: ${name}` 
-        : `New Quote Request: ${name}`
+    if (isSmtpConfigured()) {
+      const transporter = createSmtpTransporter()
+      const isEnrollment = service === 'Academy Enrollment'
+      const headerName = sanitizeHeaderValue(name)
+      const emailSubject = isEnrollment
+        ? `Academy Enrollment: ${headerName}`
+        : `New Quote Request: ${headerName}`
+
+      const safeName = escapeHtml(name)
+      const safeEmail = escapeHtml(email)
+      const safePhone = escapeHtml(phone || 'N/A')
+      const safeService = escapeHtml(service || 'N/A')
+      const safeBudget = escapeHtml(budget || 'N/A')
+      const safeDescription = escapeHtml(description)
 
       await transporter.sendMail({
         from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to: receiverEmail,
-        replyTo: email,
+        replyTo: sanitizeHeaderValue(email),
         subject: emailSubject,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
-            <h2 style="color: #333; margin-top: 0;">${service === 'Academy Enrollment' ? 'New Academy Enrollment' : 'New Quote Request'}</h2>
+            <h2 style="color: #333; margin-top: 0;">${isEnrollment ? 'New Academy Enrollment' : 'New Quote Request'}</h2>
             <div style="background-color: #f9f9f9; padding: 15px; border-radius: 6px; margin: 20px 0;">
-              <p style="margin: 0 0 10px 0;"><strong>Name:</strong> ${name}</p>
-              <p style="margin: 0 0 10px 0;"><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-              <p style="margin: 0 0 10px 0;"><strong>Phone:</strong> ${phone || 'N/A'}</p>
-              <p style="margin: 0 0 10px 0;"><strong>Service/Course:</strong> ${service || 'N/A'}</p>
-              ${service !== 'Academy Enrollment' ? `<p style="margin: 0 0 10px 0;"><strong>Budget:</strong> ${budget || 'N/A'}</p>` : ''}
+              <p style="margin: 0 0 10px 0;"><strong>Name:</strong> ${safeName}</p>
+              <p style="margin: 0 0 10px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
+              <p style="margin: 0 0 10px 0;"><strong>Phone:</strong> ${safePhone}</p>
+              <p style="margin: 0 0 10px 0;"><strong>Service/Course:</strong> ${safeService}</p>
+              ${!isEnrollment ? `<p style="margin: 0 0 10px 0;"><strong>Budget:</strong> ${safeBudget}</p>` : ''}
             </div>
-            <h3 style="color: #333; margin-bottom: 10px;">${service === 'Academy Enrollment' ? 'Details:' : 'Project Description:'}</h3>
-            <div style="white-space: pre-wrap; color: #444; background-color: #f9f9f9; padding: 15px; border-radius: 6px;">${description}</div>
+            <h3 style="color: #333; margin-bottom: 10px;">${isEnrollment ? 'Details:' : 'Project Description:'}</h3>
+            <div style="white-space: pre-wrap; color: #444; background-color: #f9f9f9; padding: 15px; border-radius: 6px;">${safeDescription}</div>
           </div>
         `,
       })
     }
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('SMTP Error:', err)
-    return NextResponse.json({ error: err?.message || 'Failed to process request' }, { status: 500 })
+    const message = err instanceof Error ? err.message : 'Failed to process request'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

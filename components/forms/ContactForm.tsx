@@ -8,7 +8,8 @@ const labelCls = 'block text-[11px] uppercase tracking-[0.15em] text-white/30 mb
 
 export default function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
+  const [errorMsg, setErrorMsg] = useState('')
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' })
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
@@ -16,11 +17,21 @@ export default function ContactForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('loading')
+    setErrorMsg('')
     try {
       const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
-      setStatus(r.ok ? 'success' : 'error')
-      if (r.ok) setForm({ name: '', email: '', subject: '', message: '' })
-    } catch { setStatus('error') }
+      if (r.ok) {
+        setStatus('success')
+        setForm({ name: '', email: '', subject: '', message: '', website: '' })
+      } else {
+        const data = await r.json().catch(() => null)
+        setErrorMsg(data?.error || 'Something went wrong.')
+        setStatus('error')
+      }
+    } catch {
+      setErrorMsg('Something went wrong.')
+      setStatus('error')
+    }
   }
 
   if (status === 'success') {
@@ -35,6 +46,16 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={submit} className="space-y-8">
+      <input
+        type="text"
+        name="website"
+        value={form.website}
+        onChange={set}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
         <div>
           <label className={labelCls}>Your Name</label>
@@ -63,7 +84,7 @@ export default function ContactForm() {
             <><span>Send Message</span><ArrowUpRight aria-hidden size={14} /></>
           )}
         </button>
-        {status === 'error' && <p className="text-red-400 text-[13px]">Something went wrong.</p>}
+        {status === 'error' && <p className="text-red-400 text-[13px]">{errorMsg || 'Something went wrong.'}</p>}
       </div>
     </form>
   )

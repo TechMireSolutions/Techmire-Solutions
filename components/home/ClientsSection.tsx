@@ -1,7 +1,6 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Diamond } from 'lucide-react'
 import Image from 'next/image'
 import FadeUp from '@/components/ui/FadeUp'
 import { urlFor } from '@/sanity/lib/image'

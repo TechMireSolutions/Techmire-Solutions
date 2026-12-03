@@ -78,8 +78,8 @@ export default function HorizontalTeamScroll({ team }: HorizontalTeamScrollProps
             </p>
           </div>
 
-          {team.map((member, i) => (
-            <Card key={member._id} member={member} index={i} />
+          {team.map((member) => (
+            <Card key={member._id} member={member} />
           ))}
           
           {/* Outro spacer */}
@@ -90,7 +90,7 @@ export default function HorizontalTeamScroll({ team }: HorizontalTeamScrollProps
   )
 }
 
-function Card({ member, index }: { member: TeamMember, index: number }) {
+function Card({ member }: { member: TeamMember }) {
   // We can add micro-interactions to each card independently
   return (
     <motion.div

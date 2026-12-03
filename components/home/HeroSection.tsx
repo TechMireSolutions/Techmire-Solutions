@@ -2,10 +2,8 @@
 
 import { useRef, useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { motion, useInView, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
 import { ArrowUpRight, MoveRight } from 'lucide-react'
-import { urlFor } from '@/sanity/lib/image'
 import MagneticButton from '@/components/ui/MagneticButton'
 import AnimatedText from '@/components/ui/AnimatedText'
 import dynamic from 'next/dynamic'
@@ -131,8 +129,8 @@ export default function HeroSection({ data }: HeroProps) {
         >
           <FloatingLines 
             enabledWaves={["top","middle","bottom"]}
-            topWavePosition={undefined as any}
-            middleWavePosition={undefined as any}
+            topWavePosition={undefined}
+            middleWavePosition={undefined}
             lineCount={[8, 8, 8]}
             lineDistance={[8, 8, 8]}
             bendRadius={8}

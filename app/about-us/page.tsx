@@ -11,7 +11,7 @@ import type { ValuePillar, AboutPageData } from '@/sanity/lib/types'
 export const revalidate = 60
 export const metadata: Metadata = {
   title: 'About Us',
-  description: 'TechmireSolutions â€” the software house and design studio on a mission to redefine digital.',
+  description: 'TechmireSolutions — the software house and design studio on a mission to redefine digital.',
 }
 
 export default async function AboutPage() {

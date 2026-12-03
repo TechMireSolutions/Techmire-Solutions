@@ -67,7 +67,7 @@ export default function ServiceCategoryPage({ title, intro, services }: ServiceC
               ))}
             </div>
           ) : (
-            <p className="text-dark/40 text-[14px]">Services coming soon â€” manage via Sanity CMS.</p>
+            <p className="text-dark/40 text-[14px]">Services coming soon — manage via Sanity CMS.</p>
           )}
         </div>
       </section>

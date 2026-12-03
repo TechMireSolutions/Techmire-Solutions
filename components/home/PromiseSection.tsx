@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { HeartHandshake, Shield, Cpu, Star, Coins, Clock, ArrowUpRight } from 'lucide-react'
+import { HeartHandshake, Shield, Cpu, Star, Coins, Clock, ArrowUpRight, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { MouseEvent, useRef } from 'react'
 import FadeUp from '@/components/ui/FadeUp'
@@ -28,7 +28,7 @@ const DESCRIPTIONS: Record<string, string> = {
 
 const ICONS = [HeartHandshake, Shield, Cpu, Star, Coins, Clock]
 
-function PromiseCard({ item, i, Icon, desc }: { item: PromiseItem, i: number, Icon: any, desc: string }) {
+function PromiseCard({ item, i, Icon, desc }: { item: PromiseItem, i: number, Icon: LucideIcon, desc: string }) {
   const cardRef = useRef<HTMLDivElement>(null)
   
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {

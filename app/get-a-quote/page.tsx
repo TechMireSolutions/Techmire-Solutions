@@ -24,7 +24,7 @@ export default function GetAQuotePage() {
             <div className="mt-12 space-y-5 border-t border-white/[0.06] pt-10">
               {[
                 { label: 'Address', value: 'R-591, F.B Area Block 20, Karachi, Sindh' },
-                { label: 'Phone', value: '(+92) 317 222 5152  Â·  (+44) 7724 697972' },
+                { label: 'Phone', value: '(+92) 317 222 5152  ·  (+44) 7724 697972' },
                 { label: 'Email', value: 'connect@techmiresolutions.com' },
               ].map((item) => (
                 <div key={item.label} className="flex gap-6">

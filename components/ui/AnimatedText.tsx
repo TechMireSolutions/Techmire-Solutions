@@ -1,12 +1,12 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type ElementType } from 'react'
 import { motion, useInView, Variants } from 'framer-motion'
 
 interface AnimatedTextProps {
   text: string
   className?: string
-  el?: keyof JSX.IntrinsicElements
+  el?: ElementType
   once?: boolean
   type?: 'word' | 'character'
   delay?: number
@@ -26,11 +26,10 @@ export default function AnimatedText({
   const isInView = useInView(textRef, { once, margin: '-20%' })
 
   if (disableAnimation) {
-    const WrapperComponent = Wrapper as any
     return (
-      <WrapperComponent className={className}>
+      <Wrapper className={className}>
         {text}
-      </WrapperComponent>
+      </Wrapper>
     )
   }
 
@@ -65,12 +64,11 @@ export default function AnimatedText({
     },
   }
 
-  const WrapperComponent = Wrapper as any
-
   return (
-    <WrapperComponent className={className} ref={textRef}>
+    <Wrapper className={className}>
       <span className="sr-only">{text}</span>
       <motion.span
+        ref={textRef}
         variants={container}
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
@@ -93,6 +91,6 @@ export default function AnimatedText({
           </span>
         ))}
       </motion.span>
-    </WrapperComponent>
+    </Wrapper>
   )
 }
