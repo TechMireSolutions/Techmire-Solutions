@@ -29,11 +29,14 @@ export default defineConfig({
               .child(S.document().schemaType('teamPage').documentId('teamPage')),
             S.listItem().title('Services Page').id('servicesPage')
               .child(S.document().schemaType('servicesPage').documentId('servicesPage')),
+            S.listItem().title('Products Page').id('productsPage')
+              .child(S.document().schemaType('productsPage').documentId('productsPage')),
             S.listItem().title('Contact Page').id('contactPage')
               .child(S.document().schemaType('contactPage').documentId('contactPage')),
             S.listItem().title('Academy Page').id('academyPage')
               .child(S.document().schemaType('academyPage').documentId('academyPage')),
             S.divider(),
+            orderableDocumentListDeskItem({ type: 'product', title: 'Our Products', S, context }),
             S.documentTypeListItem('service').title('Services'),
             orderableDocumentListDeskItem({ type: 'teamMember', title: 'Team Members', S, context }),
             S.documentTypeListItem('clientLogo').title('Client Logos'),

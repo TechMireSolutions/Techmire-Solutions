@@ -1,15 +1,18 @@
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
-import { siteSettingsQuery } from '@/sanity/lib/queries'
-import type { SiteSettings } from '@/sanity/lib/types'
+import { siteSettingsQuery, navProductsQuery } from '@/sanity/lib/queries'
+import type { SiteSettings, ProductNavItem } from '@/sanity/lib/types'
 import Footer from './Footer'
 
 export default async function FooterWrapper() {
-  const settings: SiteSettings | null = await client.fetch(siteSettingsQuery).catch(() => null)
+  const [settings, products] = await Promise.all([
+    client.fetch<SiteSettings | null>(siteSettingsQuery, {}, { next: { revalidate: 60 } }).catch(() => null),
+    client.fetch<ProductNavItem[]>(navProductsQuery, {}, { next: { revalidate: 60 } }).catch(() => []),
+  ])
 
   const logoUrl = settings?.logo
     ? urlFor(settings.logo).width(120).height(120).url()
     : null
 
-  return <Footer logoUrl={logoUrl} />
+  return <Footer logoUrl={logoUrl} products={products || []} />
 }

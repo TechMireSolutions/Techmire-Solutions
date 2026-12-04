@@ -133,7 +133,93 @@ export interface ValuePillar {
 export interface SEO {
   metaTitle?: string
   metaDescription?: string
+  focusKeywords?: string[]
+  canonicalUrl?: string
   ogImage?: SanityImage
+  noIndex?: boolean
+}
+
+export interface ProductNavItem {
+  _id: string
+  title: string
+  slug: { current: string }
+  badge?: string
+  tagline?: string
+  shortDescription?: string
+}
+
+export interface ProductFeature {
+  _key: string
+  title: string
+  description?: string
+  icon?: string
+}
+
+export interface ProductScreenshot {
+  _key: string
+  title?: string
+  caption?: string
+  image: SanityImage
+  alt?: string
+}
+
+export interface ProductPricingPlan {
+  _key: string
+  name: string
+  price: string
+  numericPrice?: number
+  billingPeriod?: string
+  description?: string
+  features?: string[]
+  isPopular?: boolean
+  ctaText?: string
+  ctaLink?: string
+}
+
+export interface ProductFAQ {
+  _key: string
+  question: string
+  answer: string
+}
+
+export interface Product {
+  _id: string
+  _updatedAt?: string
+  title: string
+  slug: { current: string }
+  isPublished?: boolean
+  badge?: string
+  tagline?: string
+  shortDescription: string
+  heroImage?: SanityImage & { alt?: string }
+  primaryCtaText?: string
+  primaryCtaLink?: string
+  demoUrl?: string
+  highlights?: { _key?: string; value: string; label: string }[]
+  overview?: PortableTextBlock[]
+  features?: ProductFeature[]
+  screenshots?: ProductScreenshot[]
+  workflowSteps?: { _key: string; title: string; description?: string }[]
+  pricingHeading?: string
+  pricingSubheading?: string
+  pricingPlans?: ProductPricingPlan[]
+  faqs?: ProductFAQ[]
+  seo?: SEO
+  softwareSchema?: {
+    applicationCategory?: string
+    operatingSystem?: string
+    priceCurrency?: string
+    startingPrice?: number
+    softwareVersion?: string
+    ratingValue?: number
+    ratingCount?: number
+  }
+}
+
+export interface ProductsPageData {
+  hero?: { title?: string; subtitle?: string; overline?: string }
+  cta?: { title?: string; buttonText?: string }
+  seo?: SEO
 }
 
 export interface AboutPageData {

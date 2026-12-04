@@ -1,8 +1,12 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import LogoMark from '@/components/ui/LogoMark'
+import type { ProductNavItem } from '@/sanity/lib/types'
 
-interface FooterProps { logoUrl?: string | null }
+interface FooterProps {
+  logoUrl?: string | null
+  products?: ProductNavItem[]
+}
 
 const SERVICES = [
   { l: 'All Services',       h: '/services' },
@@ -26,13 +30,15 @@ const SOCIAL = [
   { l: 'Twitter / X',h: 'https://twitter.com/techmiresolutions' },
 ]
 
-export default function Footer({ logoUrl }: FooterProps) {
+export default function Footer({ logoUrl, products = [] }: FooterProps) {
+  const hasProducts = products.length > 0
+
   return (
     <footer className="bg-dark border-t border-white/[0.05]">
 
       {/* Links grid */}
       <div className="px-8 lg:px-16 pt-20 pb-0">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 pb-16 border-b border-white/[0.05]">
+        <div className={`grid grid-cols-2 ${hasProducts ? 'md:grid-cols-5' : 'md:grid-cols-4'} gap-10 pb-16 border-b border-white/[0.05]`}>
 
           {/* Office */}
           <div>
@@ -48,6 +54,25 @@ export default function Footer({ logoUrl }: FooterProps) {
               </a>
             </address>
           </div>
+
+          {/* Dynamic Products (rendered only when Sanity products exist — boosts internal linking & SEO) */}
+          {hasProducts && (
+            <div>
+              <p className="text-[9.5px] uppercase tracking-[0.3em] text-white/50 mb-7 font-medium">Our Products</p>
+              <ul className="space-y-3">
+                {products.map((product) => (
+                  <li key={product._id}>
+                    <Link
+                      href={`/products/${product.slug.current}`}
+                      className="text-white/60 text-[12.5px] hover:text-white transition-colors font-light"
+                    >
+                      {product.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Services */}
           <div>

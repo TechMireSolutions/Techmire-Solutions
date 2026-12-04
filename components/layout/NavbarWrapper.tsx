@@ -1,15 +1,18 @@
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
-import { siteSettingsQuery } from '@/sanity/lib/queries'
-import type { SiteSettings } from '@/sanity/lib/types'
+import { siteSettingsQuery, navProductsQuery } from '@/sanity/lib/queries'
+import type { SiteSettings, ProductNavItem } from '@/sanity/lib/types'
 import Navbar from './Navbar'
 
 export default async function NavbarWrapper() {
-  const settings: SiteSettings | null = await client.fetch(siteSettingsQuery).catch(() => null)
+  const [settings, products] = await Promise.all([
+    client.fetch<SiteSettings | null>(siteSettingsQuery, {}, { next: { revalidate: 60 } }).catch(() => null),
+    client.fetch<ProductNavItem[]>(navProductsQuery, {}, { next: { revalidate: 60 } }).catch(() => []),
+  ])
 
   const logoUrl = settings?.logo
     ? urlFor(settings.logo).width(80).height(80).url()
     : null
 
-  return <Navbar logoUrl={logoUrl} />
+  return <Navbar logoUrl={logoUrl} products={products || []} />
 }

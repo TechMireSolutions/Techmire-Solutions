@@ -79,10 +79,20 @@ export async function POST(req: NextRequest) {
     if (isSmtpConfigured()) {
       const transporter = createSmtpTransporter()
       const isEnrollment = service === 'Academy Enrollment'
+      const isProductInquiry = service.startsWith('Product Inquiry:')
       const headerName = sanitizeHeaderValue(name)
+      const headerService = sanitizeHeaderValue(service)
       const emailSubject = isEnrollment
         ? `Academy Enrollment: ${headerName}`
-        : `New Quote Request: ${headerName}`
+        : isProductInquiry
+          ? `${headerService} — ${headerName}`
+          : `New Quote Request: ${headerName}`
+
+      const emailHeading = isEnrollment
+        ? 'New Academy Enrollment'
+        : isProductInquiry
+          ? 'New Product Sales Inquiry'
+          : 'New Quote Request'
 
       const safeName = escapeHtml(name)
       const safeEmail = escapeHtml(email)
@@ -98,15 +108,15 @@ export async function POST(req: NextRequest) {
         subject: emailSubject,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
-            <h2 style="color: #333; margin-top: 0;">${isEnrollment ? 'New Academy Enrollment' : 'New Quote Request'}</h2>
+            <h2 style="color: #333; margin-top: 0;">${emailHeading}</h2>
             <div style="background-color: #f9f9f9; padding: 15px; border-radius: 6px; margin: 20px 0;">
               <p style="margin: 0 0 10px 0;"><strong>Name:</strong> ${safeName}</p>
               <p style="margin: 0 0 10px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
               <p style="margin: 0 0 10px 0;"><strong>Phone:</strong> ${safePhone}</p>
-              <p style="margin: 0 0 10px 0;"><strong>Service/Course:</strong> ${safeService}</p>
-              ${!isEnrollment ? `<p style="margin: 0 0 10px 0;"><strong>Budget:</strong> ${safeBudget}</p>` : ''}
+              <p style="margin: 0 0 10px 0;"><strong>${isProductInquiry ? 'Product:' : 'Service/Course:'}</strong> ${safeService}</p>
+              ${!isEnrollment ? `<p style="margin: 0 0 10px 0;"><strong>${isProductInquiry ? 'Plan / Tier:' : 'Budget:'}</strong> ${safeBudget}</p>` : ''}
             </div>
-            <h3 style="color: #333; margin-bottom: 10px;">${isEnrollment ? 'Details:' : 'Project Description:'}</h3>
+            <h3 style="color: #333; margin-bottom: 10px;">${isEnrollment || isProductInquiry ? 'Details:' : 'Project Description:'}</h3>
             <div style="white-space: pre-wrap; color: #444; background-color: #f9f9f9; padding: 15px; border-radius: 6px;">${safeDescription}</div>
           </div>
         `,

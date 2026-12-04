@@ -1,36 +1,24 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, X } from 'lucide-react'
 import LogoMark from '@/components/ui/LogoMark'
 import MagneticButton from '@/components/ui/MagneticButton'
-
-const LEFT_NAV = [
-  { label: 'Our Company',  href: '/about-us' },
-  { label: 'Our Expertise', href: '/services' },
-  { label: 'Blogs',     href: '/blogs' },
-  { label: 'Our Team',     href: '/meet-our-team' },
-]
-
-const MENU_ITEMS = [
-  { label: 'Work',     href: '/blogs' },
-  { label: 'Services', href: '/services' },
-  { label: 'About',    href: '/about-us' },
-  { label: 'Team',     href: '/meet-our-team' },
-  { label: 'Academy',  href: '/techmire-academy' },
-  { label: 'Blog',     href: '/blogs' },
-  { label: 'Contact',  href: '/contact-us' },
-]
+import type { ProductNavItem } from '@/sanity/lib/types'
 
 const SOCIAL = [
-  { label: 'LinkedIn',   href: 'https://linkedin.com/company/techmiresolutions' },
-  { label: 'Twitter',    href: 'https://twitter.com/techmiresolutions' },
-  { label: 'Instagram',  href: 'https://instagram.com/techmiresolutions' },
+  { label: 'LinkedIn',  href: 'https://linkedin.com/company/techmiresolutions' },
+  { label: 'Twitter',   href: 'https://twitter.com/techmiresolutions' },
+  { label: 'Instagram', href: 'https://instagram.com/techmiresolutions' },
 ]
 
-interface NavbarProps { logoUrl?: string | null }
+interface NavbarProps {
+  logoUrl?: string | null
+  products?: ProductNavItem[]
+}
 
 /* ── Reusable nav link with underline-grow ── */
 function NavLink({ href, children, onClick }: {
@@ -48,6 +36,159 @@ function NavLink({ href, children, onClick }: {
         {children}
       </Link>
       <span className="absolute bottom-0 left-0 block h-[2px] w-0 group-hover:w-full bg-white transition-all duration-[360ms] ease-out rounded-full shadow-[0_0_8px_rgba(255,255,255,0.5)]" />
+    </div>
+  )
+}
+
+/* ── Desktop "Our Products" dynamic dropdown menu ── */
+function ProductsDropdown({ products }: { products: ProductNavItem[] }) {
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pathname = usePathname()
+
+  useEffect(() => {
+    setDropdownOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDropdownOpen(false)
+    }
+    document.addEventListener('mousedown', onClickOutside)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside)
+      document.removeEventListener('keydown', onKeyDown)
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
+    }
+  }, [])
+
+  const handleMouseEnter = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
+    setDropdownOpen(true)
+  }
+
+  const handleMouseLeave = () => {
+    closeTimerRef.current = setTimeout(() => setDropdownOpen(false), 140)
+  }
+
+  const isActive = pathname?.startsWith('/products')
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="relative"
+    >
+      <button
+        type="button"
+        onClick={() => setDropdownOpen((prev) => !prev)}
+        aria-expanded={dropdownOpen}
+        aria-haspopup="menu"
+        className={`group relative text-[15px] font-medium tracking-wide leading-none transition-all duration-300 min-h-[44px] flex items-center gap-1.5 ${
+          dropdownOpen || isActive
+            ? 'text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]'
+            : 'text-white/70 hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]'
+        }`}
+      >
+        <span>Our Products</span>
+        <ChevronDown
+          aria-hidden="true"
+          size={14}
+          className={`transition-transform duration-300 ${dropdownOpen ? 'rotate-180 text-orange' : 'text-white/50 group-hover:text-white'}`}
+        />
+        <span
+          className={`absolute bottom-0 left-0 block h-[2px] bg-white transition-all duration-[360ms] ease-out rounded-full shadow-[0_0_8px_rgba(255,255,255,0.5)] ${
+            dropdownOpen || isActive ? 'w-full' : 'w-0 group-hover:w-full'
+          }`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {dropdownOpen && (
+          <motion.div
+            role="menu"
+            aria-label="Our Products"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50"
+          >
+            <div className="min-w-[300px] max-w-[360px] rounded-2xl bg-[#0d0d0d]/95 backdrop-blur-xl border border-white/[0.08] p-2">
+              {products.length > 0 ? (
+                <>
+                  <div className="max-h-[360px] overflow-y-auto divide-y divide-white/[0.05]">
+                    {products.map((product) => (
+                      <Link
+                        key={product._id}
+                        href={`/products/${product.slug.current}`}
+                        role="menuitem"
+                        onClick={() => setDropdownOpen(false)}
+                        className="group flex items-start justify-between gap-4 px-4 py-3.5 rounded-xl hover:bg-white/[0.04] transition-colors duration-200"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-white/20 group-hover:bg-orange transition-colors duration-200 shrink-0" />
+                            <span className="text-[14px] font-medium text-white/85 group-hover:text-white truncate transition-colors duration-200">
+                              {product.title}
+                            </span>
+                            {product.badge && (
+                              <span className="text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-full border border-orange/25 bg-orange/10 text-orange shrink-0">
+                                {product.badge}
+                              </span>
+                            )}
+                          </div>
+                          {(product.tagline || product.shortDescription) && (
+                            <p className="text-[12.5px] text-white/40 font-light line-clamp-1 mt-1 pl-3.5">
+                              {product.tagline || product.shortDescription}
+                            </p>
+                          )}
+                        </div>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          size={14}
+                          className="text-white/25 group-hover:text-orange group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0 mt-1"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                  {products.length > 1 && (
+                    <div className="border-t border-white/[0.06] mt-1 pt-1">
+                      <Link
+                        href="/products"
+                        role="menuitem"
+                        onClick={() => setDropdownOpen(false)}
+                        className="group flex items-center justify-between px-4 py-2.5 rounded-xl text-[12px] uppercase tracking-[0.16em] text-white/45 hover:text-white hover:bg-white/[0.03] transition-colors duration-200"
+                      >
+                        <span>View All Products</span>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          size={12}
+                          className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
+                        />
+                      </Link>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="px-4 py-3.5 text-center">
+                  <p className="text-[12.5px] text-white/35 font-light">
+                    Coming soon
+                  </p>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -84,8 +225,9 @@ function StartProjectBtn({ onClick }: { onClick?: () => void }) {
   )
 }
 
-export default function Navbar({ logoUrl }: NavbarProps) {
-  const [open, setOpen]       = useState(false)
+export default function Navbar({ logoUrl, products = [] }: NavbarProps) {
+  const [open, setOpen] = useState(false)
+  const [mobileProductsOpen, setMobileProductsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -96,7 +238,10 @@ export default function Navbar({ logoUrl }: NavbarProps) {
   }, [])
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      setMobileProductsOpen(false)
+      return
+    }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -105,6 +250,19 @@ export default function Navbar({ logoUrl }: NavbarProps) {
       document.body.style.overflow = ''
     }
   }, [open])
+
+  const menuEntries: Array<
+    | { type: 'link'; label: string; href: string }
+    | { type: 'products'; label: string }
+  > = [
+    { type: 'products', label: 'Our Products' },
+    { type: 'link', label: 'Services', href: '/services' },
+    { type: 'link', label: 'About', href: '/about-us' },
+    { type: 'link', label: 'Team', href: '/meet-our-team' },
+    { type: 'link', label: 'Academy', href: '/techmire-academy' },
+    { type: 'link', label: 'Blog', href: '/blogs' },
+    { type: 'link', label: 'Contact', href: '/contact-us' },
+  ]
 
   return (
     <>
@@ -128,12 +286,14 @@ export default function Navbar({ logoUrl }: NavbarProps) {
 
         {/* Center — nav links */}
         <nav
-          className="hidden lg:flex items-center gap-9 absolute left-1/2 -translate-x-1/2"
+          className="hidden lg:flex items-center gap-8 xl:gap-9 absolute left-1/2 -translate-x-1/2"
           aria-label="Primary"
         >
-          {LEFT_NAV.map(item => (
-            <NavLink key={item.label} href={item.href}>{item.label}</NavLink>
-          ))}
+          <NavLink href="/about-us">Our Company</NavLink>
+          <NavLink href="/services">Our Expertise</NavLink>
+          <ProductsDropdown products={products} />
+          <NavLink href="/blogs">Blogs</NavLink>
+          <NavLink href="/meet-our-team">Our Team</NavLink>
         </nav>
 
         {/* Right — CTA + hamburger */}
@@ -202,30 +362,92 @@ export default function Navbar({ logoUrl }: NavbarProps) {
 
             {/* Nav items — staggered */}
             <nav
-              className="relative z-10 flex-1 flex flex-col items-center justify-center gap-1"
+              className="relative z-10 flex-1 overflow-y-auto py-8 px-6 flex flex-col items-center justify-center gap-1"
               aria-label="Menu"
             >
-              {MENU_ITEMS.map((item, i) => (
+              {menuEntries.map((item, i) => (
                 <motion.div
                   key={item.label}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
                   transition={{ delay: i * 0.04, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full max-w-2xl text-center"
                 >
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="group block text-center text-white/60 hover:text-white transition-colors duration-200"
-                    style={{
-                      fontSize: 'clamp(36px, 6vw, 82px)',
-                      fontWeight: 200,
-                      lineHeight: 1.08,
-                      letterSpacing: '-0.025em',
-                    }}
-                  >
-                    {item.label}
-                  </Link>
+                  {item.type === 'products' ? (
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        onClick={() => setMobileProductsOpen((prev) => !prev)}
+                        aria-expanded={mobileProductsOpen}
+                        className="group inline-flex items-center justify-center gap-3 text-white/60 hover:text-white transition-colors duration-200 min-h-[44px]"
+                        style={{
+                          fontSize: 'clamp(34px, 5.5vw, 76px)',
+                          fontWeight: 200,
+                          lineHeight: 1.08,
+                          letterSpacing: '-0.025em',
+                        }}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className={`w-6 h-6 sm:w-8 sm:h-8 transition-transform duration-300 ${
+                            mobileProductsOpen ? 'rotate-180 text-orange' : 'text-white/30 group-hover:text-white/70'
+                          }`}
+                        />
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {mobileProductsOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                            className="overflow-hidden w-full"
+                          >
+                            {products.length > 0 ? (
+                              <div className="py-3 flex flex-col items-center gap-2">
+                                {products.map((product) => (
+                                  <Link
+                                    key={product._id}
+                                    href={`/products/${product.slug.current}`}
+                                    onClick={() => setOpen(false)}
+                                    className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-[16px] sm:text-[20px] font-light text-white/55 hover:text-orange transition-colors duration-200 min-h-[44px]"
+                                  >
+                                    <span>{product.title}</span>
+                                    <ArrowUpRight
+                                      aria-hidden="true"
+                                      size={15}
+                                      className="opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200"
+                                    />
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="py-3 text-[14px] text-white/30 font-light">
+                                Coming soon
+                              </p>
+                            )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="group block text-center text-white/60 hover:text-white transition-colors duration-200"
+                      style={{
+                        fontSize: 'clamp(34px, 5.5vw, 76px)',
+                        fontWeight: 200,
+                        lineHeight: 1.08,
+                        letterSpacing: '-0.025em',
+                      }}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </motion.div>
               ))}
             </nav>

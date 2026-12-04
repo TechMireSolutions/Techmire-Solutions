@@ -9,3 +9,4 @@ Host: https://techmiresolutions.com
 
 # Sitemaps
 Sitemap: https://techmiresolutions.com/sitemap.xml
+Sitemap: https://techmiresolutions.com/products-sitemap.xml

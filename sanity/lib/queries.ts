@@ -43,4 +43,39 @@ export const teamPageQuery = groq`*[_type == "teamPage"][0]`
 export const servicesPageQuery = groq`*[_type == "servicesPage"][0]`
 export const contactPageQuery = groq`*[_type == "contactPage"][0]`
 export const academyPageQuery = groq`*[_type == "academyPage"][0]`
+export const productsPageQuery = groq`*[_type == "productsPage"][0]`
+
+export const navProductsQuery = groq`
+  *[_type == "product" && coalesce(isPublished, true) == true && defined(slug.current)] | order(orderRank asc, _createdAt asc) {
+    _id,
+    title,
+    slug,
+    badge,
+    tagline,
+    shortDescription
+  }
+`
+
+export const productsQuery = groq`
+  *[_type == "product" && coalesce(isPublished, true) == true && defined(slug.current)] | order(orderRank asc, _createdAt asc) {
+    _id,
+    _updatedAt,
+    title,
+    slug,
+    badge,
+    tagline,
+    shortDescription,
+    heroImage,
+    primaryCtaText,
+    primaryCtaLink,
+    demoUrl,
+    highlights,
+    seo
+  }
+`
+
+export const productBySlugQuery = groq`
+  *[_type == "product" && slug.current == $slug && coalesce(isPublished, true) == true][0]
+`
+
 

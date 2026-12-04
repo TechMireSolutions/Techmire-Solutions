@@ -13,11 +13,14 @@ import teamPage from './teamPage'
 import servicesPage from './servicesPage'
 import contactPage from './contactPage'
 import academyPage from './academyPage'
+import product from './product'
+import productsPage from './productsPage'
 
 export const schemaTypes = [
   siteSettings,
   homepage,
   service,
+  product,
   teamMember,
   clientLogo,
   blogPost,
@@ -28,6 +31,7 @@ export const schemaTypes = [
   aboutPage,
   teamPage,
   servicesPage,
+  productsPage,
   contactPage,
   academyPage,
 ]
