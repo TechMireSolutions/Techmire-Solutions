@@ -122,7 +122,7 @@ function ProductsDropdown({ products }: { products: ProductNavItem[] }) {
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50"
           >
-            <div className="min-w-[300px] max-w-[360px] rounded-2xl bg-[#0d0d0d]/95 backdrop-blur-xl border border-white/[0.08] p-2">
+            <div className="w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0d0d0d]/95 backdrop-blur-xl border border-white/[0.08] p-2">
               {products.length > 0 ? (
                 <>
                   <div className="max-h-[360px] overflow-y-auto divide-y divide-white/[0.05]">
@@ -134,20 +134,20 @@ function ProductsDropdown({ products }: { products: ProductNavItem[] }) {
                         onClick={() => setDropdownOpen(false)}
                         className="group flex items-start justify-between gap-4 px-4 py-3.5 rounded-xl hover:bg-white/[0.04] transition-colors duration-200"
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white/20 group-hover:bg-orange transition-colors duration-200 shrink-0" />
-                            <span className="text-[14px] font-medium text-white/85 group-hover:text-white truncate transition-colors duration-200">
+                        <div className="min-w-0 flex-1">
+                          {product.badge && (
+                            <span className="block text-[10px] uppercase tracking-[0.16em] text-orange/90 font-medium mb-1.5 pl-3.5">
+                              {product.badge}
+                            </span>
+                          )}
+                          <div className="flex items-start gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-white/20 group-hover:bg-orange transition-colors duration-200 shrink-0 mt-[7px]" />
+                            <span className="text-[15px] font-medium leading-snug text-white/90 group-hover:text-white break-words transition-colors duration-200">
                               {product.title}
                             </span>
-                            {product.badge && (
-                              <span className="text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-full border border-orange/25 bg-orange/10 text-orange shrink-0">
-                                {product.badge}
-                              </span>
-                            )}
                           </div>
                           {(product.tagline || product.shortDescription) && (
-                            <p className="text-[12.5px] text-white/40 font-light line-clamp-1 mt-1 pl-3.5">
+                            <p className="text-[12.5px] leading-relaxed text-white/40 font-light line-clamp-2 mt-1 pl-3.5">
                               {product.tagline || product.shortDescription}
                             </p>
                           )}
