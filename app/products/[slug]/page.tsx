@@ -43,7 +43,7 @@ import {
 } from 'lucide-react'
 import { client } from '@/sanity/lib/client'
 import { productBySlugQuery, productsQuery } from '@/sanity/lib/queries'
-import { urlFor } from '@/sanity/lib/image'
+import { urlFor, hasImageAsset } from '@/sanity/lib/image'
 import FadeUp from '@/components/ui/FadeUp'
 import ProductInquiryModal from '@/components/products/ProductInquiryModal'
 import ProductFaqAccordion from '@/components/products/ProductFAQAccordion'
@@ -98,7 +98,7 @@ function getFeatureIcon(name?: string): LucideIcon {
 const portableTextComponents = {
   types: {
     image: ({ value }: { value: SanityImage & { alt?: string; caption?: string } }) => {
-      if (!value?.asset?._ref) return null
+      if (!hasImageAsset(value)) return null
       return (
         <figure className="my-12">
           <div className="relative w-full aspect-[16/9] rounded-[24px] overflow-hidden border border-white/[0.07] bg-[#111]">
@@ -199,7 +199,11 @@ export async function generateMetadata({
   const canonicalUrl = product.seo?.canonicalUrl || `${SITE_URL}/products/${product.slug.current}`
   const shouldIndex = !product.seo?.noIndex
 
-  const imageSource = product.seo?.ogImage || product.heroImage
+  const imageSource = hasImageAsset(product.seo?.ogImage)
+    ? product.seo?.ogImage
+    : hasImageAsset(product.heroImage)
+      ? product.heroImage
+      : undefined
   const ogImageUrl = imageSource
     ? urlFor(imageSource).width(1200).height(630).url()
     : undefined
@@ -262,7 +266,12 @@ export default async function ProductSalesPage({
 
   const relatedProducts = allProducts.filter((p) => p._id !== product._id).slice(0, 3)
   const productUrl = product.seo?.canonicalUrl || `${SITE_URL}/products/${product.slug.current}`
-  const currency = product.softwareSchema?.priceCurrency || 'USD'
+  // Schema.org requires a single ISO 4217 code; tolerate editor input like "USD, GBP"
+  const currency =
+    (product.softwareSchema?.priceCurrency || '')
+      .toUpperCase()
+      .match(/[A-Z]{3}/)?.[0] || 'USD'
+  const hasHeroImage = hasImageAsset(product.heroImage)
 
   // Build Schema.org Offer / AggregateOffer when numeric pricing exists
   const numericPlanPrices = (product.pricingPlans || [])
@@ -301,7 +310,7 @@ export default async function ProductSalesPage({
     ...(product.softwareSchema?.softwareVersion
       ? { softwareVersion: product.softwareSchema.softwareVersion }
       : {}),
-    ...(product.heroImage
+    ...(hasHeroImage
       ? { image: urlFor(product.heroImage).width(1200).height(630).url() }
       : {}),
     ...(product.features && product.features.length > 0
@@ -310,7 +319,7 @@ export default async function ProductSalesPage({
     ...(product.screenshots && product.screenshots.length > 0
       ? {
           screenshot: product.screenshots
-            .filter((s) => s.image?.asset?._ref)
+            .filter((s) => hasImageAsset(s.image))
             .map((s) => urlFor(s.image).width(1400).url()),
         }
       : {}),
@@ -473,7 +482,7 @@ export default async function ProductSalesPage({
           </div>
 
           {/* Hero Visual / Mockup */}
-          {product.heroImage && (
+          {hasHeroImage && product.heroImage && (
             <div className="lg:col-span-5">
               <FadeUp delay={0.15}>
                 <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full rounded-[28px] overflow-hidden border border-white/[0.09] bg-[#111]">
@@ -605,7 +614,7 @@ export default async function ProductSalesPage({
 
           <div className="space-y-20 lg:space-y-28">
             {product.screenshots.map((shot, i) => {
-              if (!shot.image?.asset?._ref) return null
+              if (!hasImageAsset(shot.image)) return null
               const isReversed = i % 2 === 1
               return (
                 <FadeUp key={shot._key || i} delay={0.08}>

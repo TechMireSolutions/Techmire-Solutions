@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { client } from '@/sanity/lib/client'
 import { productsQuery } from '@/sanity/lib/queries'
-import { urlFor } from '@/sanity/lib/image'
+import { urlFor, hasImageAsset } from '@/sanity/lib/image'
 import { escapeHtml } from '@/lib/form-security'
 import type { Product } from '@/sanity/lib/types'
 
@@ -20,7 +20,7 @@ export async function GET() {
         ? new Date(product._updatedAt).toISOString()
         : new Date().toISOString()
 
-      const imageTag = product.heroImage?.asset?._ref
+      const imageTag = hasImageAsset(product.heroImage) && product.heroImage
         ? `<image:image><image:loc>${escapeHtml(
             urlFor(product.heroImage).width(1200).height(675).url()
           )}</image:loc><image:title>${escapeHtml(

@@ -1,5 +1,5 @@
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { urlFor, hasImageAsset } from '@/sanity/lib/image'
 import { siteSettingsQuery, navProductsQuery } from '@/sanity/lib/queries'
 import type { SiteSettings, ProductNavItem } from '@/sanity/lib/types'
 import Footer from './Footer'
@@ -10,8 +10,8 @@ export default async function FooterWrapper() {
     client.fetch<ProductNavItem[]>(navProductsQuery, {}, { next: { revalidate: 60 } }).catch(() => []),
   ])
 
-  const logoUrl = settings?.logo
-    ? urlFor(settings.logo).width(120).height(120).url()
+  const logoUrl = hasImageAsset(settings?.logo)
+    ? urlFor(settings!.logo).width(120).height(120).url()
     : null
 
   return <Footer logoUrl={logoUrl} products={products || []} />

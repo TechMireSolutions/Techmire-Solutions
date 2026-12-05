@@ -51,11 +51,11 @@ export async function generateMetadata(): Promise<Metadata> {
   let ogImage = undefined
 
   if (settings?.favicon || settings?.ogImage) {
-    const { urlFor } = await import('@/sanity/lib/image')
-    if (settings.favicon) {
+    const { urlFor, hasImageAsset } = await import('@/sanity/lib/image')
+    if (hasImageAsset(settings.favicon)) {
       icons = { icon: urlFor(settings.favicon).url() }
     }
-    if (settings.ogImage) {
+    if (hasImageAsset(settings.ogImage)) {
       ogImage = urlFor(settings.ogImage).width(1200).height(630).url()
     }
   }

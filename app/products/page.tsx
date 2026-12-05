@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { client } from '@/sanity/lib/client'
 import { productsQuery, productsPageQuery } from '@/sanity/lib/queries'
-import { urlFor } from '@/sanity/lib/image'
+import { urlFor, hasImageAsset } from '@/sanity/lib/image'
 import InnerPageHero from '@/components/ui/InnerPageHero'
 import FadeUp from '@/components/ui/FadeUp'
 import type { Product, ProductsPageData } from '@/sanity/lib/types'
@@ -21,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
     pageData?.seo?.metaDescription ||
     'Explore enterprise-grade software products and SaaS platforms built by Techmire Solutions to streamline operations and accelerate business growth.'
   const canonical = pageData?.seo?.canonicalUrl || `${SITE_URL}/products`
-  const ogImageUrl = pageData?.seo?.ogImage
-    ? urlFor(pageData.seo.ogImage).width(1200).height(630).url()
+  const ogImageUrl = hasImageAsset(pageData?.seo?.ogImage)
+    ? urlFor(pageData!.seo!.ogImage).width(1200).height(630).url()
     : undefined
   const shouldIndex = !pageData?.seo?.noIndex
 
@@ -120,7 +120,7 @@ export default async function ProductsPage() {
               <FadeUp key={product._id} delay={i * 0.06}>
                 <article className="group h-full flex flex-col justify-between rounded-[28px] border border-white/[0.07] hover:border-white/20 bg-[#0d0d0d] overflow-hidden transition-colors duration-300">
                   <div>
-                    {product.heroImage && (
+                    {hasImageAsset(product.heroImage) && product.heroImage && (
                       <Link
                         href={`/products/${product.slug.current}`}
                         className="block relative aspect-[16/9] w-full overflow-hidden border-b border-white/[0.07] bg-[#111]"
